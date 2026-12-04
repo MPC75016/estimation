@@ -1,0 +1,25 @@
+{
+  "name": "Estimation de prix MADY PROCLEAN",
+  "short_name": "Devis MADY",
+  "description": "Devis et rentabilité des prestations MADY PROCLEAN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f6",
+  "theme_color": "#0f5e5b",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

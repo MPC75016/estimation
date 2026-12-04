@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f5e5b">
+<title>Estimation de prix — MADY PROCLEAN</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+/* VOICE: outil de chiffrage du bureau, clair, chiffres justes
+   IDEA: le devis à gauche, la rentabilité qui s'allume à droite
+   COLOUR and TYPE: sarcelle MADY, vert marge, rouge alerte ; Inter */
+:root{color-scheme:light;--bg:#f3f6f6;--card:#fff;--ink:#14201f;--mut:#5e6e6c;--line:#dde5e4;--soft:#eef3f2;--main:#0f5e5b;--main2:#e3f0ef;--ok:#16794a;--okbg:#e4f4ea;--bad:#b4232d;--badbg:#fbe7e8;--warn:#9a6200;--warnbg:#fff3d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+header.top{background:var(--main);color:#fff;padding:12px max(2vw,14px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+header.top img{width:38px;height:38px;border-radius:8px;background:#fff}
+header.top h1{margin:0;font-size:20px;font-weight:800}
+header.top small{display:block;opacity:.8;font-size:12px}
+header.top .sp{flex:1}
+.hb{min-height:34px;padding:0 12px;border-radius:99px;border:1.5px solid #ffffff88;background:transparent;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer}
+.hb:hover{background:#ffffff22}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;border:1.5px solid var(--line);white-space:nowrap}
+header .chip{border-color:#ffffff66;color:#fff}
+.chip.ok{background:var(--okbg);color:var(--ok);border-color:transparent}.chip.ko{background:var(--badbg);color:var(--bad);border-color:transparent}.chip.wa{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.chip.st-Brouillon{background:var(--soft);color:var(--mut)}.chip.st-Envoyé{background:#e4ecfb;color:#1f4fb3}.chip.st-Accepté{background:var(--okbg);color:var(--ok)}.chip.st-Refusé{background:var(--badbg);color:var(--bad)}
+nav.tabs{display:flex;gap:4px;padding:0 max(2vw,14px);background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs button{border:0;background:none;padding:12px 14px;font:600 14px Inter,sans-serif;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav.tabs button.on{color:var(--main);border-bottom-color:var(--main)}
+main{padding:16px max(2vw,14px) 60px;max-width:1400px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:38px;padding:0 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--main)}.btn.pri{background:var(--main);border-color:var(--main);color:#fff}.btn.red{color:var(--bad)}.btn.sm{min-height:30px;padding:0 9px;font-size:13px}
+input,select,textarea{min-height:38px;padding:6px 9px;border:1.5px solid var(--line);border-radius:8px;background:#fff;width:100%}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--main);outline-offset:0;border-color:var(--main)}
+label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:16px}
+.grid{display:grid;gap:10px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{flex:1}
+.mut{color:var(--mut)}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.scroll{overflow-x:auto}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.side{position:sticky;top:10px}
+.big{font-size:28px;font-weight:800;line-height:1.1}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}.kv b{font-variant-numeric:tabular-nums}
+.ln{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:#fbfdfd}
+.ln .hd{display:flex;gap:8px;align-items:end;margin-bottom:8px}
+.ln .res{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.hint{font-size:12.5px;color:var(--mut);margin:4px 0 0}
+.empty{padding:40px 10px;text-align:center;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.kpi b{display:block;font-size:22px}.kpi span{font-size:12.5px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:50;max-width:92vw}
+.ov{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:40;overflow:auto}.ov[hidden]{display:none}
+.ov .card{width:min(760px,100%)}
+#print{display:none}
+body.locked>header,body.locked>nav,body.locked>main{visibility:hidden}
+#gateScr{display:none;position:fixed;inset:0;z-index:60;background:var(--main);place-items:center;padding:20px}body.locked #gateScr{display:grid}
+#gateForm{background:#fff;border-radius:14px;padding:26px;width:min(420px,100%);text-align:center}#gateForm h2{margin:0 0 8px}#gateMsg{color:var(--mut);margin:0}
+@media(max-width:1000px){.ed{grid-template-columns:minmax(0,1fr)}.side{position:static}.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.g2,.g3,.g4,.g6{grid-template-columns:minmax(0,1fr)}}
+@media print{
+ body>*:not(#print){display:none!important}#print{display:block!important;color:#000;font:11pt/1.4 Inter,Arial,sans-serif}
+ #print .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0f5e5b;padding-bottom:10px;margin-bottom:14px}
+ #print img{width:70px;height:70px}#print h1{margin:0;font-size:20pt;color:#0f5e5b}#print table{font-size:10pt}#print th{color:#333;border-bottom:1.5px solid #0f5e5b}
+ #print .tot{margin-left:auto;width:280px;margin-top:10px}#print .tot div{display:flex;justify-content:space-between;padding:3px 0}#print .tot .g{font-weight:800;font-size:12pt;border-top:1.5px solid #0f5e5b;padding-top:6px}
+ @page{margin:14mm}
+}
+</style>
+</head>
+<body class="locked">
+<header class="top">
+ <img src="icon-192.png" alt="">
+ <div><h1>Estimation de prix</h1><small>MADY PROCLEAN · devis et rentabilité</small></div>
+ <span class="sp"></span>
+ <span id="syncSt" class="chip" title="État de la synchronisation">…</span>
+ <button class="hb" type="button" data-a="portail">← Portail</button>
+ <button class="hb" type="button" data-a="logout">Déconnexion</button>
+</header>
+<nav class="tabs" id="tabs">
+ <button data-tab="list" class="on">Devis</button>
+ <button data-tab="edit">Nouveau devis</button>
+ <button data-tab="params">Tarifs et paramètres</button>
+</nav>
+<main id="main"></main>
+<div id="ov" class="ov" hidden><div class="card" id="ovc"></div></div>
+<div id="toast"></div>
+<div id="print"></div>
+<div id="gateScr"><form id="gateForm"><img src="icon-192.png" alt="" style="width:64px;height:64px;border-radius:14px;display:block;margin:0 auto 12px"><h2>Estimation de prix</h2><p id="gateMsg">Connexion…</p><div id="gWait" hidden></div></form></div>
+<script src="sync.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(typeof v==='number')return isFinite(v)?v:0;const n=parseFloat(String(v??'').replace(/[\s  €%]/g,'').replace(',','.'));return isFinite(n)?n:0};
+const r2=n=>Math.round(n*100)/100;
+const EUR=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'});const eur=n=>EUR.format(n||0);
+const NF=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2});const nf=n=>NF.format(n||0);
+const pct=n=>(isFinite(n)?NF.format(Math.round(n*10)/10):'–')+' %';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pad=n=>String(n).padStart(2,'0');const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fr=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?m[3]+'/'+m[2]+'/'+m[1]:''};
+const SEM=52/12; // semaines par mois
+const MODES={heures:'Heures × taux',m2:'Surface (m²) × tarif',forfait:'Forfait',cout:'Coût de revient + marge'};
+const STATUTS=['Brouillon','Envoyé','Accepté','Refusé'];
+const DEF={tauxBrut:12.40,charges:42,produits:0.60,deplacement:8,margeCible:25,tva:20,validite:30,
+ catalogue:[
+  {id:'menage',nom:'Ménage / entretien courant',mode:'heures',tarif:24,cadence:0},
+  {id:'remise',nom:'Remise en état / grand nettoyage',mode:'heures',tarif:28,cadence:0},
+  {id:'vitres',nom:'Nettoyage des vitres',mode:'m2',tarif:2.5,cadence:40},
+  {id:'moquette',nom:'Shampouinage moquette',mode:'m2',tarif:3,cadence:25},
+  {id:'sols',nom:'Décapage / cristallisation des sols',mode:'m2',tarif:4,cadence:20},
+  {id:'karcher',nom:'Nettoyage haute pression (Kärcher)',mode:'heures',tarif:35,cadence:0},
+  {id:'livraison',nom:'Livraison / transport',mode:'forfait',tarif:80,cadence:0},
+  {id:'debarras',nom:'Débarras / évacuation',mode:'cout',tarif:30,cadence:0}]};
+let P=JSON.parse(JSON.stringify(DEF)),DEVIS=[],db=null,tab='list',cur=null,dirty=false,saveT=0,F={q:'',st:'',ty:''};
+const coutH=()=>num(P.tauxBrut)*(1+num(P.charges)/100);
+const cat=id=>P.catalogue.find(c=>c.id===id);
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+
+/* ---------- calculs ---------- */
+function calcLine(l,rec){
+ // rec : devis récurrent (montants mensuels) ; sinon ponctuel (montants totaux)
+ const ch=coutH(),prod=num(P.produits),dep=num(P.deplacement);
+ const nAg=Math.max(1,num(l.agents)||1);
+ const passages=rec?num(l.parSemaine)*SEM:Math.max(0,num(l.passages)||0);
+ let heures=0,prix=0,coutDirect=num(l.achats);
+ if(l.mode==='heures'){heures=num(l.hPassage)*passages*nAg;prix=heures*num(l.tarif)}
+ else if(l.mode==='m2'){const cad=num(l.cadence)||1;heures=num(l.surface)/cad*passages;prix=num(l.surface)*num(l.tarif)*passages}
+ else if(l.mode==='forfait'){heures=num(l.hPassage)*passages*nAg;prix=num(l.tarif)*passages}
+ else{heures=num(l.hPassage)*passages*nAg}
+ const cout=heures*(ch+prod)+passages*dep+coutDirect;
+ if(l.mode==='cout')prix=cout*(1+num(l.tarif)/100);
+ const marge=prix-cout;
+ return{passages,heures,prix:r2(prix),cout:r2(cout),marge:r2(marge),taux:prix?marge/prix*100:0}}
+function calcDevis(d){
+ const rec=d.type==='recurrent';const L=(d.lignes||[]).map(l=>({l,c:calcLine(l,rec)}));
+ const brut=L.reduce((s,x)=>s+x.c.prix,0),remise=brut*num(d.remise)/100,ht=r2(brut-remise),cout=r2(L.reduce((s,x)=>s+x.c.cout,0)),heures=L.reduce((s,x)=>s+x.c.heures,0);
+ const tva=r2(ht*num(P.tva)/100),marge=r2(ht-cout),taux=ht?marge/ht*100:0;
+ const prixMin=r2(cout/(1-num(P.margeCible)/100));
+ return{L,brut:r2(brut),remise:r2(remise),ht,tva,ttc:r2(ht+tva),cout,heures,marge,taux,prixMin,an:rec?r2(ht*12):null}}
+const margeCls=t=>t>=num(P.margeCible)?'ok':t>=num(P.margeCible)/2?'wa':'ko';
+
+/* ---------- liste ---------- */
+function vList(){
+ let L=DEVIS.slice().sort((a,b)=>(b.num||'').localeCompare(a.num||''));
+ const q=F.q.toLowerCase();if(q)L=L.filter(d=>[d.num,d.client,d.site,d.contact].join(' ').toLowerCase().includes(q));
+ if(F.st)L=L.filter(d=>(d.statut||'Brouillon')===F.st);if(F.ty)L=L.filter(d=>d.type===F.ty);
+ const C=L.map(d=>({d,c:calcDevis(d)}));
+ const acc=C.filter(x=>x.d.statut==='Accepté'),env=C.filter(x=>x.d.statut==='Envoyé');
+ const mens=acc.filter(x=>x.d.type==='recurrent').reduce((s,x)=>s+x.c.ht,0);
+ const tx=C.length?C.reduce((s,x)=>s+x.c.marge,0)/Math.max(1,C.reduce((s,x)=>s+x.c.ht,0))*100:0;
+ return `<div class="kpis"><div class="kpi"><b>${C.length}</b><span>devis affichés</span></div><div class="kpi"><b>${env.length} · ${eur(env.reduce((s,x)=>s+x.c.ht,0))}</b><span>envoyés, en attente de réponse (HT)</span></div><div class="kpi"><b>${eur(mens)}</b><span>chiffre mensuel des contrats acceptés (HT)</span></div><div class="kpi"><b class="${C.length?'':'mut'}">${C.length?pct(tx):'–'}</b><span>marge moyenne des devis affichés</span></div></div>
+ <div class="card"><div class="row" style="margin-bottom:10px"><input id="fq" type="search" placeholder="Rechercher un devis, un client, un site…" value="${esc(F.q)}" style="max-width:320px">
+ <select id="fst" style="width:auto"><option value="">Tous les statuts</option>${STATUTS.map(s=>`<option${F.st===s?' selected':''}>${s}</option>`).join('')}</select>
+ <select id="fty" style="width:auto"><option value="">Récurrents et ponctuels</option><option value="recurrent"${F.ty==='recurrent'?' selected':''}>Contrats récurrents</option><option value="ponctuel"${F.ty==='ponctuel'?' selected':''}>Prestations ponctuelles</option></select>
+ <span class="sp"></span><button class="btn" data-a="csvall">Exporter la liste (Excel)</button><button class="btn pri" data-a="new">+ Nouveau devis</button></div>
+ ${C.length?`<div class="scroll"><table><thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Site</th><th>Type</th><th class="num">Total HT</th><th class="num">Coût</th><th class="num">Marge</th><th>Statut</th></tr></thead><tbody>${C.map(({d,c})=>`<tr class="click" data-open="${esc(d.id)}"><td><b>${esc(d.num)}</b></td><td>${fr(d.date)}</td><td>${esc(d.client)}</td><td>${esc(d.site)}</td><td>${d.type==='recurrent'?'Mensuel':'Ponctuel'}</td><td class="num">${eur(c.ht)}${d.type==='recurrent'?'<small class="mut"> /mois</small>':''}</td><td class="num">${eur(c.cout)}</td><td class="num"><span class="chip ${margeCls(c.taux)}">${pct(c.taux)}</span></td><td><span class="chip st-${esc(d.statut||'Brouillon')}">${esc(d.statut||'Brouillon')}</span></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${DEVIS.length?'Aucun devis ne correspond à la recherche.':'Aucun devis pour l’instant. Cliquez sur « Nouveau devis ».'}</div>`}</div>`}
+
+/* ---------- édition ---------- */
+function nextNum(){const y=new Date().getFullYear();const n=DEVIS.filter(d=>(d.num||'').startsWith('DEV-'+y)).map(d=>+d.num.split('-')[2]||0);return 'DEV-'+y+'-'+String((n.length?Math.max(...n):0)+1).padStart(3,'0')}
+function newDevis(){return{id:uid(),num:nextNum(),date:today(),statut:'Brouillon',type:'recurrent',client:'',site:'',contact:'',email:'',adresse:'',remise:0,notes:'',lignes:[newLine('menage')]}}
+function newLine(cid){const c=cat(cid)||P.catalogue[0];return{id:uid(),cat:c.id,nom:c.nom,mode:c.mode,tarif:c.tarif,cadence:c.cadence||'',hPassage:c.mode==='heures'?2:c.mode==='forfait'||c.mode==='cout'?'':'',parSemaine:5,passages:1,agents:1,surface:'',achats:''}}
+const fld=(k,lab,v,extra='')=>`<label>${lab}<input data-k="${k}" value="${esc(v??'')}" ${extra}></label>`;
+function lineHtml(l,i,rec){
+ const c=calcLine(l,rec),U=rec?' / mois':'';
+ const freq=rec?fld('parSemaine','Passages / semaine',l.parSemaine,'inputmode="decimal"'):fld('passages','Nombre de passages',l.passages,'inputmode="decimal"');
+ let f='';
+ if(l.mode==='heures')f=fld('hPassage','Heures par passage',l.hPassage,'inputmode="decimal"')+freq+fld('agents','Nombre d’agents',l.agents,'inputmode="numeric"')+fld('tarif','Prix de vente € / h',l.tarif,'inputmode="decimal"');
+ else if(l.mode==='m2')f=fld('surface','Surface (m²)',l.surface,'inputmode="decimal"')+freq+fld('tarif','Prix € / m²',l.tarif,'inputmode="decimal"')+fld('cadence','Cadence (m² / heure)',l.cadence,'inputmode="decimal" title="Pour estimer le temps de travail et donc le coût"');
+ else if(l.mode==='forfait')f=fld('tarif','Forfait € par passage',l.tarif,'inputmode="decimal"')+freq+fld('hPassage','Heures estimées / passage',l.hPassage,'inputmode="decimal"')+fld('agents','Nombre d’agents',l.agents,'inputmode="numeric"')+fld('achats','Achats / frais €'+(rec?' par mois':' (total)'),l.achats,'inputmode="decimal"');
+ else f=fld('achats','Achats, location, sous-traitance €'+(rec?' par mois':''),l.achats,'inputmode="decimal"')+fld('hPassage','Heures par passage',l.hPassage,'inputmode="decimal"')+freq+fld('agents','Nombre d’agents',l.agents,'inputmode="numeric"')+fld('tarif','Marge ajoutée %',l.tarif,'inputmode="decimal"');
+ return `<div class="ln" data-li="${i}"><div class="hd"><label style="flex:2">Prestation<input data-k="nom" value="${esc(l.nom)}"></label><label style="flex:1">Mode de calcul<select data-k="mode">${Object.entries(MODES).map(([k,v])=>`<option value="${k}"${l.mode===k?' selected':''}>${v}</option>`).join('')}</select></label><button class="btn sm red" data-a="delLine" data-i="${i}" title="Supprimer la ligne">✕</button></div>
+ <div class="grid g6">${f}</div>
+ <div class="res"><span>Prix : <b>${eur(c.prix)}</b>${U}</span><span class="mut">${nf(c.heures)} h de travail${U} · ${nf(c.passages)} passage(s)${U}</span><span>Coût de revient : <b>${eur(c.cout)}</b></span><span>Marge : <span class="chip ${margeCls(c.taux)}">${eur(c.marge)} · ${pct(c.taux)}</span></span></div></div>`}
+function vEdit(){
+ if(!cur)cur=newDevis();const d=cur,c=calcDevis(d),rec=d.type==='recurrent',U=rec?' / mois':'';
+ const ex=DEVIS.some(x=>x.id===d.id);
+ return `<div class="ed"><div>
+ <div class="card"><div class="row" style="margin-bottom:10px"><h2 style="margin:0">Devis ${esc(d.num)}</h2><span class="chip st-${esc(d.statut)}">${esc(d.statut)}</span><span class="sp"></span><span class="mut" id="saveSt">${dirty?'Modifications non enregistrées':ex?'Enregistré':'Nouveau devis'}</span></div>
+ <div class="grid g4" id="head">
+  <label>Client<input data-h="client" value="${esc(d.client)}" list="dlc" placeholder="ex. Hippo, Au Bureau…"></label>
+  <label>Site / adresse d’intervention<input data-h="site" value="${esc(d.site)}" list="dls"></label>
+  <label>Contact<input data-h="contact" value="${esc(d.contact)}"></label>
+  <label>E-mail du contact<input data-h="email" type="email" value="${esc(d.email)}"></label>
+  <label>Date<input data-h="date" type="date" value="${esc(d.date)}"></label>
+  <label>Type<select data-h="type"><option value="recurrent"${rec?' selected':''}>Contrat récurrent (prix mensuel)</option><option value="ponctuel"${rec?'':' selected'}>Prestation ponctuelle</option></select></label>
+  <label>Statut<select data-h="statut">${STATUTS.map(s=>`<option${d.statut===s?' selected':''}>${s}</option>`).join('')}</select></label>
+  <label>Remise commerciale %<input data-h="remise" value="${esc(d.remise||'')}" inputmode="decimal" placeholder="0"></label>
+ </div>
+ <datalist id="dlc">${[...new Set(DEVIS.map(x=>x.client).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="dls">${[...new Set(DEVIS.map(x=>x.site).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+ </div>
+ <div class="card"><div class="row" style="margin-bottom:10px"><h2 style="margin:0">Prestations</h2><span class="sp"></span><select id="addCat" style="width:auto">${P.catalogue.map(c=>`<option value="${esc(c.id)}">${esc(c.nom)}</option>`).join('')}</select><button class="btn" data-a="addLine">+ Ajouter</button></div>
+ <div id="lines">${d.lignes.map((l,i)=>lineHtml(l,i,rec)).join('')||'<p class="mut">Ajoutez une prestation.</p>'}</div>
+ <label>Notes / conditions (apparaissent sur le devis)<textarea data-h="notes" placeholder="ex. Produits fournis par MADY PROCLEAN. Passages du lundi au vendredi, 6h-9h.">${esc(d.notes)}</textarea></label></div>
+ </div>
+ <div class="side"><div class="card" id="sumCard">${sumHtml(d,c)}</div>
+ <div class="card"><div class="grid" style="gap:8px">
+  <button class="btn pri" data-a="save">Enregistrer</button>
+  <button class="btn" data-a="print">Imprimer / PDF du devis</button>
+  <button class="btn" data-a="ebp">Export EBP (CSV)</button>
+  <button class="btn" data-a="notion">Copier pour Notion</button>
+  <button class="btn" data-a="dup">Dupliquer</button>
+  ${ex?'<button class="btn red" data-a="del">Supprimer</button>':''}
+  <button class="btn" data-a="list">← Retour à la liste</button></div></div></div></div>`}
+function sumHtml(d,c){const rec=d.type==='recurrent',U=rec?' / mois':'';
+ return `<h2>Prix ${rec?'mensuel':'total'}</h2><div class="big">${eur(c.ht)} <small class="mut" style="font-size:14px">HT${U}</small></div>
+ ${c.an!=null?`<p class="hint">soit ${eur(c.an)} HT par an</p>`:''}
+ <div style="margin-top:10px">${c.remise?`<div class="kv"><span>Avant remise</span><b>${eur(c.brut)}</b></div><div class="kv"><span>Remise ${nf(d.remise)} %</span><b>−${eur(c.remise)}</b></div>`:''}
+ <div class="kv"><span>TVA ${nf(P.tva)} %</span><b>${eur(c.tva)}</b></div><div class="kv"><span>Total TTC</span><b>${eur(c.ttc)}</b></div></div>
+ <h2 style="margin-top:16px">Rentabilité interne</h2>
+ <div class="kv"><span>Heures de travail${U}</span><b>${nf(c.heures)} h</b></div>
+ <div class="kv"><span>Coût de revient${U}</span><b>${eur(c.cout)}</b></div>
+ <div class="kv"><span>Marge${U}</span><b><span class="chip ${margeCls(c.taux)}">${eur(c.marge)} · ${pct(c.taux)}</span></b></div>
+ <div class="kv"><span>Prix minimum pour ${nf(P.margeCible)} % de marge</span><b>${eur(c.prixMin)}</b></div>
+ ${c.ht&&c.taux<num(P.margeCible)?`<p class="hint" style="color:var(--bad)">Marge sous l’objectif de ${nf(P.margeCible)} % : il manque ${eur(c.prixMin-c.ht)} HT${U}.</p>`:c.ht?`<p class="hint" style="color:var(--ok)">Objectif de marge atteint.</p>`:''}
+ <p class="hint">Coût horaire chargé utilisé : ${eur(coutH())} + produits ${eur(num(P.produits))}/h + déplacement ${eur(num(P.deplacement))} par passage.</p>`}
+function refreshCalc(){const d=cur,rec=d.type==='recurrent';const c=calcDevis(d);$('#sumCard').innerHTML=sumHtml(d,c);
+ document.querySelectorAll('.ln').forEach(el=>{const i=+el.dataset.li,l=d.lignes[i];if(!l)return;const x=calcLine(l,rec),U=rec?' / mois':'';
+  el.querySelector('.res').innerHTML=`<span>Prix : <b>${eur(x.prix)}</b>${U}</span><span class="mut">${nf(x.heures)} h de travail${U} · ${nf(x.passages)} passage(s)${U}</span><span>Coût de revient : <b>${eur(x.cout)}</b></span><span>Marge : <span class="chip ${margeCls(x.taux)}">${eur(x.marge)} · ${pct(x.taux)}</span></span>`})}
+function markDirty(){dirty=true;const s=$('#saveSt');if(s)s.textContent='Modifications non enregistrées';clearTimeout(saveT);saveT=setTimeout(()=>{if(DEVIS.some(x=>x.id===cur.id)||cur.client)save(true)},2500)}
+async function save(auto){if(!cur||!db)return;if(!cur.client&&!auto){toast('Indiquez le nom du client.');return}
+ const {id,...data}=cur;data.majLe=new Date().toISOString();data.par=window.__estimationMail||'';
+ await db.collection('devis').doc(id).set(JSON.parse(JSON.stringify(data)));dirty=false;const s=$('#saveSt');if(s)s.textContent='Enregistré';if(!auto)toast('Devis enregistré.')}
+
+/* ---------- paramètres ---------- */
+function vParams(){
+ return `<div class="card"><h2>Coûts de MADY PROCLEAN</h2><p class="hint" style="margin:0 0 10px">Ces chiffres servent à calculer le coût de revient et la marge de chaque devis. Ils ne figurent jamais sur le devis envoyé au client.</p>
+ <div class="grid g6" id="pp">
+  <label>Taux horaire brut agent €<input data-p="tauxBrut" value="${esc(P.tauxBrut)}" inputmode="decimal"></label>
+  <label>Charges patronales + congés %<input data-p="charges" value="${esc(P.charges)}" inputmode="decimal"></label>
+  <label>Produits et matériel € / heure<input data-p="produits" value="${esc(P.produits)}" inputmode="decimal"></label>
+  <label>Déplacement € / passage<input data-p="deplacement" value="${esc(P.deplacement)}" inputmode="decimal"></label>
+  <label>Objectif de marge %<input data-p="margeCible" value="${esc(P.margeCible)}" inputmode="decimal"></label>
+  <label>TVA %<input data-p="tva" value="${esc(P.tva)}" inputmode="decimal"></label>
+ </div><p class="hint">Coût horaire chargé : <b id="ch">${eur(coutH())}</b> (taux brut × (1 + charges)).</p></div>
+ <div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">Catalogue des prestations</h2><span class="sp"></span><button class="btn" data-a="addCat">+ Ajouter une prestation</button></div>
+ <p class="hint" style="margin:0 0 10px">Tarifs proposés par défaut quand vous ajoutez la prestation à un devis (modifiables ensuite dans chaque devis). Cadence : m² nettoyés par heure, pour estimer le temps de travail.</p>
+ <div class="scroll"><table><thead><tr><th>Prestation</th><th>Mode de calcul</th><th>Tarif (€/h, €/m², forfait ou % de marge)</th><th>Cadence m²/h</th><th></th></tr></thead><tbody id="cat">${P.catalogue.map((c,i)=>`<tr data-ci="${i}"><td><input data-c="nom" value="${esc(c.nom)}"></td><td><select data-c="mode">${Object.entries(MODES).map(([k,v])=>`<option value="${k}"${c.mode===k?' selected':''}>${v}</option>`).join('')}</select></td><td><input data-c="tarif" value="${esc(c.tarif)}" inputmode="decimal"></td><td><input data-c="cadence" value="${esc(c.cadence||'')}" inputmode="decimal" ${c.mode==='m2'?'':'disabled'}></td><td><button class="btn sm red" data-a="delCat" data-i="${i}">✕</button></td></tr>`).join('')}</tbody></table></div>
+ <div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn" data-a="resetP">Revenir aux valeurs par défaut</button><button class="btn pri" data-a="saveP">Enregistrer les paramètres</button></div></div>`}
+
+/* ---------- exports ---------- */
+function linesOut(d){const rec=d.type==='recurrent';return calcDevis(d).L.map(({l,c})=>{let q='',u='',pu=0;
+ if(l.mode==='heures'){q=c.heures;u='h';pu=num(l.tarif)}else if(l.mode==='m2'){q=num(l.surface)*c.passages;u='m²';pu=num(l.tarif)}else if(l.mode==='forfait'){q=c.passages;u='passage';pu=num(l.tarif)}else{q=1;u='forfait';pu=c.prix}
+ let det='';if(l.mode==='heures')det=`${nf(l.hPassage)} h × ${rec?nf(l.parSemaine)+' passage(s)/semaine':nf(l.passages)+' passage(s)'}${num(l.agents)>1?' × '+nf(l.agents)+' agents':''}`;else if(l.mode==='m2')det=`${nf(l.surface)} m² × ${rec?nf(l.parSemaine)+' passage(s)/semaine':nf(l.passages)+' passage(s)'}`;else if(l.mode==='forfait')det=rec?nf(l.parSemaine)+' passage(s)/semaine':nf(l.passages)+' passage(s)';
+ return{nom:l.nom,det,q:r2(q),u,pu:r2(pu),tot:c.prix}})}
+function printDevis(d){const c=calcDevis(d),rec=d.type==='recurrent',val=new Date(d.date||today());val.setDate(val.getDate()+num(P.validite));
+ $('#print').innerHTML=`<div class="ph"><div><img src="icon-192.png" alt=""><div style="font-weight:700;margin-top:4px">MADY PROCLEAN</div><div style="font-size:9pt;color:#444">8 rue Traversière<br>92230 Gennevilliers</div></div>
+ <div style="text-align:right"><h1>DEVIS ${esc(d.num)}</h1><div>Date : ${fr(d.date)}</div><div>Valable jusqu’au ${fr(val.toISOString().slice(0,10))}</div></div></div>
+ <div style="display:flex;justify-content:flex-end;margin-bottom:14px"><div style="border:1px solid #ccc;border-radius:6px;padding:8px 12px;min-width:240px"><b>${esc(d.client)}</b>${d.contact?'<br>'+esc(d.contact):''}${d.site?'<br>'+esc(d.site):''}${d.email?'<br>'+esc(d.email):''}</div></div>
+ <p><b>Objet :</b> ${rec?'Contrat de prestations de nettoyage – prix mensuel':'Prestation de nettoyage'}${d.site?' – '+esc(d.site):''}</p>
+ <table><thead><tr><th>Désignation</th><th class="num">Quantité</th><th class="num">Prix unitaire HT</th><th class="num">Total HT${rec?' / mois':''}</th></tr></thead><tbody>${linesOut(d).map(x=>`<tr><td><b>${esc(x.nom)}</b>${x.det?'<br><span style="color:#555;font-size:9pt">'+esc(x.det)+'</span>':''}</td><td class="num">${nf(x.q)} ${esc(x.u)}</td><td class="num">${eur(x.pu)}</td><td class="num">${eur(x.tot)}</td></tr>`).join('')}</tbody></table>
+ <div class="tot">${c.remise?`<div><span>Total avant remise</span><span>${eur(c.brut)}</span></div><div><span>Remise ${nf(d.remise)} %</span><span>−${eur(c.remise)}</span></div>`:''}<div><span>Total HT${rec?' / mois':''}</span><span>${eur(c.ht)}</span></div><div><span>TVA ${nf(P.tva)} %</span><span>${eur(c.tva)}</span></div><div class="g"><span>Total TTC${rec?' / mois':''}</span><span>${eur(c.ttc)}</span></div></div>
+ ${d.notes?`<p style="margin-top:18px;white-space:pre-wrap">${esc(d.notes)}</p>`:''}
+ <p style="margin-top:30px;font-size:9pt;color:#555">Bon pour accord (date, signature et cachet) :</p>`;
+ setTimeout(()=>window.print(),300)}
+const dl=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)};
+const csvCell=v=>{const s=typeof v==='number'?String(v).replace('.',','):String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+function ebp(d){const rows=[['N° devis','Date','Client','Désignation','Quantité','Unité','Prix unitaire HT','Total HT','Taux TVA']];
+ linesOut(d).forEach(x=>rows.push([d.num,fr(d.date),d.client,x.nom+(x.det?' ('+x.det+')':''),x.q,x.u,x.pu,x.tot,num(P.tva)]));
+ if(num(d.remise))rows.push([d.num,fr(d.date),d.client,'Remise commerciale '+nf(d.remise)+' %',1,'forfait',-calcDevis(d).remise,-calcDevis(d).remise,num(P.tva)]);
+ dl(d.num+' EBP.csv',rows.map(r=>r.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8');toast('Fichier CSV téléchargé : à importer dans EBP (lignes de devis).')}
+async function notion(d){const c=calcDevis(d),rec=d.type==='recurrent';
+ const md=`## Devis ${d.num} – ${d.client}\n\n- **Date :** ${fr(d.date)}\n- **Site :** ${d.site||'–'}\n- **Contact :** ${[d.contact,d.email].filter(Boolean).join(' · ')||'–'}\n- **Type :** ${rec?'Contrat récurrent (mensuel)':'Ponctuel'}\n- **Statut :** ${d.statut}\n\n| Prestation | Détail | Quantité | PU HT | Total HT |\n|---|---|---|---|---|\n${linesOut(d).map(x=>`| ${x.nom} | ${x.det} | ${nf(x.q)} ${x.u} | ${eur(x.pu)} | ${eur(x.tot)} |`).join('\n')}\n\n**Total HT${rec?' / mois':''} :** ${eur(c.ht)} · **TTC :** ${eur(c.ttc)}\n\n**Rentabilité :** coût ${eur(c.cout)} · marge ${eur(c.marge)} (${pct(c.taux)})\n`;
+ try{await navigator.clipboard.writeText(md);toast('Copié : collez-le dans une page Notion (Ctrl+V).')}catch(e){toast('Copie refusée par le navigateur.')}}
+function csvAll(){const rows=[['N°','Date','Client','Site','Type','Statut','Total HT','TVA','TTC','Coût de revient','Marge €','Marge %','Heures']];
+ DEVIS.slice().sort((a,b)=>(a.num||'').localeCompare(b.num||'')).forEach(d=>{const c=calcDevis(d);rows.push([d.num,fr(d.date),d.client,d.site,d.type==='recurrent'?'Mensuel':'Ponctuel',d.statut,c.ht,c.tva,c.ttc,c.cout,c.marge,r2(c.taux),r2(c.heures)])});
+ dl('Devis MADY PROCLEAN.csv',rows.map(r=>r.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8')}
+
+/* ---------- rendu et événements ---------- */
+function render(){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ const nb=$('#tabs [data-tab=edit]');nb.textContent=cur&&DEVIS.some(x=>x.id===cur.id)?'Devis '+cur.num:'Nouveau devis';
+ $('#main').innerHTML=tab==='list'?vList():tab==='edit'?vEdit():vParams()}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab==='edit'&&!cur)cur=newDevis();tab=b.dataset.tab;render()};
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='fq'){F.q=t.value;const p=t.selectionStart;render();const n=$('#fq');n.focus();n.setSelectionRange(p,p);return}
+ if(tab==='edit'&&cur){
+  if(t.dataset.h){cur[t.dataset.h]=t.value;if(t.dataset.h==='type'){render();markDirty();return}refreshCalc();markDirty();return}
+  const ln=t.closest('.ln');if(ln&&t.dataset.k){const l=cur.lignes[+ln.dataset.li];if(t.dataset.k==='mode'){l.mode=t.value;render();markDirty();return}l[t.dataset.k]=t.value;refreshCalc();markDirty()}}
+ if(tab==='params'){if(t.dataset.p){P[t.dataset.p]=t.value;$('#ch').textContent=eur(coutH())}
+  const tr=t.closest('tr[data-ci]');if(tr&&t.dataset.c){const c=P.catalogue[+tr.dataset.ci];c[t.dataset.c]=t.value;if(t.dataset.c==='mode')render()}}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='fst'){F.st=t.value;render()}if(t.id==='fty'){F.ty=t.value;render()}
+ if(tab==='edit'&&cur&&(t.dataset.h==='statut'||t.dataset.h==='date')){cur[t.dataset.h]=t.value;render();markDirty()}});
+document.addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o){const d=DEVIS.find(x=>x.id===o.dataset.open);if(d){cur=JSON.parse(JSON.stringify(d));dirty=false;tab='edit';render()}return}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='new'){cur=newDevis();dirty=false;tab='edit';render()}
+ if(a==='list'){if(dirty)await save(true);tab='list';render()}
+ if(a==='addLine'){cur.lignes.push(newLine($('#addCat').value));render();markDirty()}
+ if(a==='delLine'){cur.lignes.splice(+b.dataset.i,1);render();markDirty()}
+ if(a==='save'){await save();render()}
+ if(a==='print'){if(dirty)await save(true);printDevis(cur)}
+ if(a==='ebp')ebp(cur);if(a==='notion')notion(cur);if(a==='csvall')csvAll();
+ if(a==='dup'){if(dirty)await save(true);const n=JSON.parse(JSON.stringify(cur));n.id=uid();n.num=nextNum();n.date=today();n.statut='Brouillon';n.lignes.forEach(l=>l.id=uid());cur=n;dirty=true;render();toast('Copie créée : '+n.num+' (pensez à enregistrer).')}
+ if(a==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Confirmer la suppression';return}await db.collection('devis').doc(cur.id).delete();toast('Devis '+cur.num+' supprimé.');cur=null;dirty=false;tab='list';render()}
+ if(a==='addCat'){P.catalogue.push({id:uid(),nom:'Nouvelle prestation',mode:'heures',tarif:24,cadence:0});render()}
+ if(a==='delCat'){P.catalogue.splice(+b.dataset.i,1);render()}
+ if(a==='resetP'){P=JSON.parse(JSON.stringify(DEF));render();toast('Valeurs par défaut rétablies (pensez à enregistrer).')}
+ if(a==='saveP'){P.catalogue.forEach(c=>{c.tarif=num(c.tarif);c.cadence=num(c.cadence)});['tauxBrut','charges','produits','deplacement','margeCible','tva'].forEach(k=>P[k]=num(P[k]));await db.doc('config/params').set(JSON.parse(JSON.stringify(P)));toast('Paramètres enregistrés.');render()}});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault()}});
+
+render();
+(async()=>{db=await claude.use('db');
+ db.doc('config/params').onSnapshot(s=>{if(s.exists){P={...JSON.parse(JSON.stringify(DEF)),...s.data()};if(!Array.isArray(P.catalogue)||!P.catalogue.length)P.catalogue=JSON.parse(JSON.stringify(DEF.catalogue))}if(tab!=='params'&&!(tab==='edit'&&document.activeElement&&document.activeElement.closest('#main')))render()});
+ db.collection('devis').onSnapshot(s=>{DEVIS=s.docs.map(d=>({id:d.id,...d.data()}));const act=document.activeElement&&document.activeElement.closest('#main');if(tab==='list'&&!(act&&act.id!=='fq'))render();else if(tab==='list')render()});
+})();
+}
+</script>
+</body>
+</html>
